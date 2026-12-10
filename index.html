@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0D1626">
+<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+<meta name="description" content="DASS disaster readiness and personal safety app with trusted-contact check-ins, location sharing and emergency support.">\n<title>DASS | Disaster Readiness & Personal Safety</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: phone-width column. App bar with the logo, a navy radar-ring status hero, then grouped cards. Fixed bottom bar with SOS. */
+:root{
+  --bg:#F4F6FB; --surface:#FFFFFF; --surface2:#EDF1F8; --ink:#101B31; --muted:#586780; --line:#DCE3EF;
+  --shadow:0 1px 2px rgba(13,22,38,.06),0 4px 14px rgba(13,22,38,.04);
+  --hero:#0D1626; --hero-ink:#F3F6FB; --hero-muted:#A3B3CE;
+  --sos:#D92D20; --on-sos:#FFFFFF; --ok:#0F7B55; --ok-bg:#DDF4EA;
+  --eq:#8F5400; --eq-bg:#FFEFD0; --fl:#1550B8; --fl-bg:#DCE9FF; --fi:#B03408; --fi-bg:#FFE3D8;
+  --focus:#1550B8;
+  --display:'Space Grotesk',system-ui,sans-serif; --body:'Inter',system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#080E1B; --surface:#111B30; --surface2:#1A2845; --ink:#E9EEF7; --muted:#9FADC6; --line:#25344F;
+    --shadow:0 0 0 transparent; --hero:#15233F; --hero-muted:#A9B8D3;
+    --sos:#FF6257; --on-sos:#1B0503; --ok:#4ADE9B; --ok-bg:#0C2A20;
+    --eq:#FFB547; --eq-bg:#2B2007; --fl:#8DB8FF; --fl-bg:#0F2247; --fi:#FF8F63; --fi-bg:#2E1308;
+    --focus:#8DB8FF; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#080E1B; --surface:#111B30; --surface2:#1A2845; --ink:#E9EEF7; --muted:#9FADC6; --line:#25344F;
+  --shadow:0 0 0 transparent; --hero:#15233F; --hero-muted:#A9B8D3;
+  --sos:#FF6257; --on-sos:#1B0503; --ok:#4ADE9B; --ok-bg:#0C2A20;
+  --eq:#FFB547; --eq-bg:#2B2007; --fl:#8DB8FF; --fl-bg:#0F2247; --fi:#FF8F63; --fi-bg:#2E1308;
+  --focus:#8DB8FF; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:linear-gradient(180deg,#EEF3FA 0,#F7F8FC 240px,var(--bg) 560px);color:var(--ink);font:16px/1.5 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px 112px}
+.app{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.stack{display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.15}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* app bar */
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:46px;height:46px;flex:none;border-radius:14px;display:block;box-shadow:0 8px 20px rgba(13,22,38,.16)}
+.brand h1{font-size:1.35rem;letter-spacing:.1em}
+.brand p{font-size:.72rem;color:var(--muted);line-height:1.2}
+.pill{font-size:.72rem;font-weight:600;letter-spacing:.04em;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);white-space:nowrap}
+.pill.live{border-color:var(--sos);color:var(--sos)}
+
+/* hero */
+.hero{--ok:#4ADE9B;position:relative;overflow:hidden;border-radius:24px;padding:26px 22px;display:flex;flex-direction:column;gap:10px;color:var(--hero-ink);
+  background:radial-gradient(circle at 92% 8%,rgba(67,126,255,.26),transparent 36%),repeating-radial-gradient(circle at 100% 0,rgba(255,255,255,0) 0 38px,rgba(255,255,255,.07) 38px 39px),var(--hero);box-shadow:0 16px 34px rgba(13,22,38,.16)}
+.hero .label{font-size:.72rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--hero-muted);display:flex;align-items:center;gap:10px}
+.hero h2{font-size:2.1rem;color:var(--hero-ink);letter-spacing:-.01em}
+.hero p{color:var(--hero-muted)}
+.hero.alerting{--ok:var(--hc);box-shadow:inset 0 0 0 2px var(--hc)}
+.hero.alerting h2{color:var(--hc)}
+.hero.t-earthquake{--hc:#FFB547}.hero.t-flood{--hc:#8DB8FF}.hero.t-fire{--hc:#FF8F63}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{font-size:.74rem;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:var(--hero-ink);display:inline-flex;gap:6px;align-items:center;max-width:100%}
+.chip.live{background:rgba(74,222,155,.16);border-color:rgba(74,222,155,.45);color:#86F2C0}
+.chip svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 0 0 var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}.switch::after{transition:none}}
+
+/* tiles + sections */
+.sec{font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:8px 2px -6px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{display:flex;gap:12px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);min-width:0}
+.tile .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--surface2);flex:none}
+.tile .tx{min-width:0}
+.tile b{display:block;font-size:.95rem}
+.tile .s{display:block;font-size:.76rem;color:var(--muted);overflow-wrap:anywhere;line-height:1.3}
+.sim{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sim button{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:600;font-size:.84rem;box-shadow:var(--shadow)}
+.sim .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center}
+.sim .t-earthquake .ic{background:var(--eq-bg);color:var(--eq)}
+.sim .t-flood .ic{background:var(--fl-bg);color:var(--fl)}
+.sim .t-fire .ic{background:var(--fi-bg);color:var(--fi)}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:19px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;box-shadow:var(--shadow)}
+.card h2{font-size:1.1rem}
+.card h3{font-size:.76rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.muted{color:var(--muted);font-size:.9rem}
+.note{font-size:.8rem;color:var(--muted)}
+[role=status]{min-height:1.3em}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface2);border-radius:12px;padding:12px 14px;font-weight:600;min-height:48px;flex:1 1 auto;text-align:center;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.sos{background:var(--sos);color:var(--on-sos);border-color:var(--sos)}
+.btn.ghost{background:transparent}
+.set{display:flex;flex-direction:column}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set .switch-row:first-child{padding-top:0}
+.set .switch-row:last-of-type{border-bottom:0;padding-bottom:0}
+.switch-row b{display:block}
+.switch-row span.d{display:block;font-size:.82rem;color:var(--muted)}
+.switch{width:52px;height:30px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);position:relative;flex:none;padding:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:transform .15s}
+.switch[aria-checked="true"]{background:var(--ok-bg);border-color:var(--ok)}
+.switch[aria-checked="true"]::after{transform:translateX(22px);background:var(--ok)}
+
+/* alert card */
+.alert{border-radius:16px;border:2px solid var(--c);background:var(--cb);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.t-earthquake{--c:var(--eq);--cb:var(--eq-bg)}
+.t-flood{--c:var(--fl);--cb:var(--fl-bg)}
+.t-fire{--c:var(--fi);--cb:var(--fi-bg)}
+.alert .top{display:flex;gap:12px;align-items:flex-start;color:var(--c)}
+.alert .eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.alert h2{font-size:1.3rem;color:var(--ink)}
+.alert h3{font-size:.76rem;text-transform:uppercase;letter-spacing:.1em;color:var(--c)}
+.cap{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 12px;margin:0;font-size:.85rem}
+.cap dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em}
+.cap dd{margin:0;font-weight:600}
+ul.checks,ul.donts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.checks label{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border-radius:12px;padding:10px 12px;cursor:pointer}
+.checks input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--ok)}
+.checks input:checked + span{text-decoration:line-through;color:var(--muted)}
+.donts li{padding-left:22px;position:relative}
+.donts li::before{content:"\2715";position:absolute;left:0;color:var(--c);font-weight:700}
+
+/* quakes */
+.q{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.q .mag{flex:none;font-family:var(--display);font-weight:700;font-size:1.3rem;min-width:2.8rem;text-align:center;color:var(--eq)}
+.q .mag.big{color:var(--sos)}
+.q .info{flex:1;min-width:0}
+.q .info b{display:block;overflow-wrap:anywhere;font-size:.9rem;font-weight:600}
+.q .info span{font-size:.8rem;color:var(--muted)}
+.tag{font-size:.72rem;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);white-space:nowrap}
+.tag.live{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+
+/* forms, guide, contacts */
+input[type=text],input[type=tel]{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;min-height:48px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;font-weight:600}
+details.card summary{font-family:var(--display);font-weight:700;font-size:1.05rem;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:32px}
+details.card[open] summary{margin-bottom:8px}
+details ul,details ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.nums{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.95rem}
+.nums b{font-family:var(--display);font-size:1.1rem}
+.contact{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.contact div{min-width:0}.contact b,.contact span{display:block;overflow-wrap:anywhere}
+
+/* bottom bar + sheet */
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:5}
+.bar-in{max-width:620px;margin:0 auto;display:flex;align-items:center;gap:4px}
+.nav{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;padding:6px 2px;font-size:.72rem;font-weight:600;color:var(--muted);border-radius:12px;min-height:52px}
+.nav[aria-current="page"]{color:var(--ink);background:var(--surface2)}
+.sosbtn{border:0;background:var(--sos);color:var(--on-sos);font-family:var(--display);font-weight:700;font-size:1.1rem;letter-spacing:.08em;border-radius:14px;min-height:52px;min-width:84px;padding:0 18px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(5,10,20,.72);display:flex;align-items:flex-end;justify-content:center}
+.sheet-in{width:100%;max-width:520px;background:var(--surface);border-radius:20px 20px 0 0;padding:20px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px;max-height:92%;overflow-y:auto}
+.count{font-family:var(--display);font-size:4.5rem;font-weight:700;text-align:center;color:var(--sos);line-height:1}
+.big{font-family:var(--display);font-size:2.4rem;font-weight:700;letter-spacing:.08em}
+textarea{width:100%;min-height:96px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px;resize:vertical}
+
+/* DASS safety-centre additions */
+.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:2px 2px 0}
+.intro .eyebrow{font-size:.7rem;text-transform:uppercase;letter-spacing:.16em;color:var(--muted);font-weight:700}
+.intro h2{font-size:1.55rem;letter-spacing:-.04em;margin-top:3px}
+.intro p{font-size:.86rem;color:var(--muted);margin-top:4px}
+.intro-mark{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;background:#E4ECFF;color:#2857B8;flex:none}
+.intro-mark svg{width:27px;height:27px}
+.safety-hero{border-radius:22px;padding:20px;background:linear-gradient(135deg,#172A4B,#234B78);color:#F6F8FF;display:flex;flex-direction:column;gap:10px;box-shadow:0 14px 30px rgba(22,46,82,.18)}
+.safety-hero p{color:#C5D4EB;font-size:.88rem}
+.safety-hero h2{font-size:1.5rem}
+.safety-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.safety-action{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:118px;box-shadow:var(--shadow)}
+.safety-action .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#E9F0FF;color:#2857B8}
+.safety-action b{font-size:.92rem}
+.safety-action small{font-size:.76rem;color:var(--muted);line-height:1.35}
+.safety-action svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.timer-status{border-radius:13px;padding:12px;background:var(--surface2);font-weight:600;font-size:.9rem}
+.timer-status.active{background:var(--ok-bg);color:var(--ok)}
+.helpline{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px}
+.helpline b{font-family:var(--display);font-size:1.35rem;letter-spacing:.02em}
+.helpline span{display:block;font-size:.78rem;color:var(--muted)}
+.helpline a{flex:none;text-decoration:none}
+.btn.small{min-height:40px;padding:8px 12px;flex:0 0 auto}
+.nav{font-size:.67rem;min-width:0}
+.nav svg{width:21px;height:21px}
+.safety-disclaimer{border-left:3px solid #E2A33A;padding:10px 12px;background:var(--eq-bg);border-radius:0 12px 12px 0;font-size:.78rem;color:var(--ink)}
+@media(min-width:560px){.safety-actions{grid-template-columns:repeat(4,1fr)}}
+@media(prefers-reduced-motion:no-preference){.tile,.safety-action,.btn{transition:transform .16s ease,box-shadow .16s ease}.tile:active,.safety-action:active,.btn:active{transform:scale(.985)}}
+</style>
+</head>
+<body>
+
+
+<div class="app">
+  <header class="hdr">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="DASS logo">
+        <rect width="100" height="100" rx="22" fill="#0D1626"/>
+        <circle cx="50" cy="50" r="40" fill="none" stroke="#FF6257" stroke-opacity=".38" stroke-width="2"/>
+        <path d="M50 25.9 L69 32.6 V48.3 C69 60.6 60.6 69.6 50 74.1 C39.4 69.6 31 60.6 31 48.3 V32.6 Z" fill="#D92D20"/>
+        <rect x="47" y="36" width="6" height="17" rx="3" fill="#fff"/>
+        <circle cx="50" cy="61" r="3.6" fill="#fff"/>
+      </svg>
+      <div><h1>DASS</h1><p>Disaster Alert and Security System</p></div>
+    </div>
+    <span class="pill" id="modePill"></span>
+  </header>
+  <main id="view"></main>
+  <p class="note">DASS relays warnings. It does not predict disasters. Alerts in this demo are simulated; real ones come from official sources such as the NDMA SACHET app.</p>
+</div>
+
+<nav class="bar" aria-label="Main">
+  <div class="bar-in">
+    <button class="nav" data-act="tab" data-tab="home"><svg class="i" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>Alerts</button>
+    <button class="nav" data-act="tab" data-tab="guide"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h5"/></svg>Guide</button>
+    <button class="nav" data-act="tab" data-tab="contacts"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Contacts</button>
+    <button class="nav" data-act="tab" data-tab="safety"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg>Safety</button>
+    <button class="sosbtn" data-act="sos" aria-label="Emergency SOS">SOS</button>
+  </div>
+</nav>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-live="polite" hidden><div class="sheet-in" id="sheetIn"></div></div>
+
+<script>
+(function(){
+  var ICONS={
+    earthquake:'<svg class="i" viewBox="0 0 24 24"><path d="M2 12h4l2-6 4 12 3-9 2 3h5"/></svg>',
+    flood:'<svg class="i" viewBox="0 0 24 24"><path d="M3 9c3 0 3 2 6 2s3-2 6-2 3 2 6 2"/><path d="M3 15c3 0 3 2 6 2s3-2 6-2 3 2 6 2"/></svg>',
+    fire:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>'
+  };
+  var PIN='<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+  var D={
+    earthquake:{name:'Earthquake',sev:'Extreme',urg:'Immediate',cer:'Observed',head:'Strong shaking detected near you',
+      detail:'Magnitude 6.1 (simulated). Expect aftershocks.',
+      dos:['Drop to your hands and knees, cover your head and neck, and hold on to a sturdy table.','Stay away from windows, glass and heavy furniture that can fall.','Outside: move to an open area away from buildings, trees and power lines.','When shaking stops: check for injuries, expect aftershocks and leave damaged buildings. Use stairs, not lifts.'],
+      donts:['Do not run outside while the ground is shaking.','Do not stand in a doorway. Drop and cover instead.']},
+    flood:{name:'Flood',sev:'Severe',urg:'Expected',cer:'Likely',head:'River level rising fast in your area',
+      detail:'Water has crossed the danger mark (simulated).',
+      dos:['Move to higher ground now. Do not wait for water to reach you.','Switch off electricity and gas at the main switch if it is safe to reach.','Take your phone, power bank, medicines and important papers.','Follow the evacuation route given by local authorities.'],
+      donts:['Do not walk, swim or drive through floodwater. Even shallow moving water can knock you down.','Do not touch electric poles, wires or switches near water.']},
+    fire:{name:'Fire',sev:'Extreme',urg:'Immediate',cer:'Observed',head:'Fire reported near your location',
+      detail:'Smoke and flames are spreading (simulated).',
+      dos:['Get out and stay out. Leave by the nearest safe exit.','Stay low under the smoke and cover your nose and mouth with a wet cloth.','Feel closed doors with the back of your hand. If hot, do not open.','Use the stairs, not the lift. Call 112 or 101 once you are outside.','If your clothes catch fire: stop, drop and roll.'],
+      donts:['Do not go back inside for belongings.','Do not use water on an electrical or oil fire.']}
+  };
+  function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function nowT(){return new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
+
+  var S={tab:'home',drill:true,alert:null,checked:{},contacts:load('dass.contacts',[]),area:load('dass.area',''),coords:null,checkinUntil:load('dass.checkinUntil',0),
+    locMsg:'',shakeOn:false,shakeMsg:'',mute:false,formErr:'',quakes:[],qmode:'loading',qmsg:'',qtime:'',installMsg:''};
+  var sosActive=false, timer=null, count=5, deferred=null, checkinInterval=null;
+
+  var view=document.getElementById('view'), sheet=document.getElementById('sheet'), sheetIn=document.getElementById('sheetIn');
+
+  /* ---------- sound ---------- */
+  var ac=null;
+  function beep(){
+    if(S.mute)return;
+    try{
+      ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+      [0,0.3,0.6].forEach(function(t){
+        var o=ac.createOscillator(),g=ac.createGain();
+        o.frequency.value=880;g.gain.value=0.08;o.connect(g);g.connect(ac.destination);
+        o.start(ac.currentTime+t);o.stop(ac.currentTime+t+0.18);
+      });
+    }catch(e){}
+    try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}
+  }
+
+  /* ---------- views ---------- */
+  function switchRow(id,title,sub,on){
+    return '<div class="switch-row"><div><b>'+title+'</b><span class="d">'+sub+'</span></div>'+
+      '<button class="switch" role="switch" aria-checked="'+on+'" aria-label="'+title+'" data-act="'+id+'"></button></div>';
+  }
+  function heroHTML(){
+    var chips='<span class="chip">'+(S.drill?'Drill mode':'Live mode')+'</span>'+
+      (S.qmode==='live'?'<span class="chip live">USGS feed live</span>':S.qmode==='sample'?'<span class="chip">Sample data</span>':'')+
+      '<span class="chip">'+PIN+esc(S.area||'Area not set')+'</span>';
+    if(S.alert){
+      var d=D[S.alert.key];
+      return '<section class="hero alerting t-'+S.alert.key+'" role="status"><p class="label"><span class="dot"></span>Alert active</p>'+
+        '<h2>'+d.name+' alert</h2><p>Issued '+S.alert.time+(S.drill?' · Drill':'')+'. Follow the steps below.</p><div class="chips">'+chips+'</div></section>';
+    }
+    return '<section class="hero" role="status"><p class="label"><span class="dot"></span>Status</p><h2>All clear</h2>'+
+      '<p>No active alerts for '+esc(S.area||'your area')+'.</p><div class="chips">'+chips+'</div></section>';
+  }
+  function tilesHTML(){
+    return '<div class="tiles">'+
+      '<button class="tile" data-act="geo"><span class="ic">'+PIN.replace('<svg','<svg class="i"')+'</span><span class="tx"><b>My location</b><span class="s">'+esc(S.coords?'GPS added':(S.area||'Tap to add'))+'</span></span></button>'+
+      '<button class="tile" data-act="tab" data-tab="guide"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h5"/></svg></span><span class="tx"><b>Safety guide</b><span class="s">Numbers and first aid</span></span></button>'+
+    '</div>';
+  }
+  function alertCard(){
+    var k=S.alert.key,d=D[k];
+    var checks=d.dos.map(function(t,i){
+      return '<li><label><input type="checkbox" data-act="check" data-i="'+i+'"'+(S.checked[i]?' checked':'')+'><span>'+esc(t)+'</span></label></li>';
+    }).join('');
+    var donts=d.donts.map(function(t){return '<li>'+esc(t)+'</li>'}).join('');
+    return '<section class="alert t-'+k+'" role="alert">'+
+      '<div class="top">'+ICONS[k]+'<div><p class="eyebrow">'+(S.drill?'Drill · ':'')+d.name+' alert</p><h2>'+esc(S.alert.head||d.head)+'</h2></div></div>'+
+      '<p>'+esc(S.alert.detail||d.detail)+'</p>'+
+      '<dl class="cap"><div><dt>Severity</dt><dd>'+(S.alert.sev||d.sev)+'</dd></div><div><dt>Urgency</dt><dd>'+(S.alert.urg||d.urg)+'</dd></div>'+
+      '<div><dt>Certainty</dt><dd>'+(S.alert.cer||d.cer)+'</dd></div><div><dt>Issued</dt><dd>'+S.alert.time+'</dd></div>'+
+      '<div style="grid-column:1/-1"><dt>Area</dt><dd>'+esc(S.area||'Your current area')+'</dd></div></dl>'+
+      '<h3>What to do now</h3><ul class="checks">'+checks+'</ul>'+
+      '<h3>Do not</h3><ul class="donts">'+donts+'</ul>'+
+      '<div class="row"><button class="btn sos" data-act="sos">Get help (SOS)</button><button class="btn ghost" data-act="dismiss">Dismiss alert</button></div>'+
+    '</section>';
+  }
+  function homeHTML(){
+    var out='<section class="intro"><div><p class="eyebrow">Disaster readiness · Personal safety</p><h2>Stay aware. Stay prepared.</h2><p>Your safety dashboard for everyday emergencies.</p></div><div class="intro-mark"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg></div></section>'+heroHTML()+tilesHTML();
+    if(S.alert)out+=alertCard();
+    if(deferred)out+=installCard();
+    out+='<section class="card"><div class="qhead"><div><h2>Personal safety centre</h2><p class="muted">Check in, share your location and reach support.</p></div><span class="tag">New</span></div><button class="btn" data-act="tab" data-tab="safety">Open women’s safety tools →</button></section>';
+    out+='<p class="sec">Nearby activity</p>'+quakeCard();
+    out+='<p class="sec">Practise</p><section class="card"><h2>Test an alert</h2><p class="muted">Simulate a warning to see what DASS shows.</p><div class="sim">'+
+      Object.keys(D).map(function(k){return '<button class="t-'+k+'" data-act="sim" data-k="'+k+'"><span class="ic">'+ICONS[k]+'</span>'+D[k].name+'</button>'}).join('')+'</div></section>';
+    out+='<p class="sec">Settings</p><section class="card"><div class="set">'+
+      switchRow('drill','Drill mode','SOS will not call anyone',S.drill)+
+      switchRow('mute','Alert sound','Beeps when an alert arrives',!S.mute)+
+      switchRow('shake','Shake to SOS','Shake the phone hard three times',S.shakeOn)+
+      '</div><p class="note" role="status">'+esc(S.shakeMsg)+'</p><div class="row"><button class="btn ghost" data-act="testshake">Test shake</button></div></section>';
+    out+='<section class="card"><h2>Your area</h2>'+
+      '<label class="f" for="area">Area or landmark<input type="text" id="area" data-act="area" value="'+esc(S.area)+'" placeholder="e.g. Sector 5, Salt Lake, Kolkata" autocomplete="off"></label>'+
+      '<p class="note" role="status">'+esc(S.locMsg||(S.coords?'GPS location added.':'Used in SOS messages and alerts.'))+'</p></section>';
+    if(!deferred)out+=installCard();
+    return out;
+  }
+  function checkinRemaining(){return Math.max(0,Math.ceil((Number(S.checkinUntil||0)-Date.now())/1000))}
+  function checkinLabel(){
+    var n=checkinRemaining();if(!n)return 'No active check-in.';
+    var m=Math.floor(n/60),sec=n%60;return 'Check in due in '+m+':'+String(sec).padStart(2,'0');
+  }
+  function safetyHTML(){
+    var active=checkinRemaining()>0;
+    var contacts=S.contacts.length?S.contacts.map(function(c){return esc(c.name)}).join(', '):'No trusted contacts saved yet.';
+    return '<section class="safety-hero"><p class="label">PERSONAL SAFETY</p><h2>Your safety, one tap away.</h2><p>Set a check-in before a journey, share your location with someone you trust, and keep verified support numbers close.</p><div class="chips"><span class="chip">Private on this device</span><span class="chip">No automatic tracking</span></div></section>'+
+      '<p class="sec">Journey check-in</p><section class="card"><h2>Set a check-in timer</h2><p class="muted">Choose when you expect to arrive or check in with someone you trust.</p>'+
+      '<div class="timer-status '+(active?'active':'')+'" id="checkinStatus" role="status">'+esc(checkinLabel())+'</div>'+
+      '<div class="row"><button class="btn" data-act="checkinStart" data-min="15">15 min</button><button class="btn" data-act="checkinStart" data-min="30">30 min</button><button class="btn" data-act="checkinStart" data-min="60">1 hour</button></div>'+
+      (active?'<button class="btn ghost" data-act="checkinCancel">Cancel check-in</button>':'')+
+      '<p class="note">Keep DASS open for the on-screen reminder. This browser timer cannot reliably alert you if the app is closed, the phone is off, or the browser is suspended.</p></section>'+
+      '<p class="sec">Quick actions</p><div class="safety-actions">'+
+      '<button class="safety-action" data-act="shareloc"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><b>Share my location</b><small>Send a map link to someone you trust.</small></button>'+
+      '<button class="safety-action" data-act="saferoute"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><path d="m8 3-5 3 5 3"/></svg></span><b>Find a safe public place</b><small>Open nearby police stations and hospitals.</small></button>'+
+      '<button class="safety-action" data-act="tab" data-tab="contacts"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6"/><path d="m16 17 2 2 4-5"/></svg></span><b>Trusted contacts</b><small>'+esc(S.contacts.length+' saved · '+contacts)+'</small></button>'+
+      '<button class="safety-action" data-act="sos"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 1.8 18.5A1.7 1.7 0 0 0 3.3 21h17.4a1.7 1.7 0 0 0 1.5-2.5L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><b>Emergency SOS</b><small>Open emergency actions and contacts.</small></button>'+
+      '</div>'+
+      '<p class="sec">India support numbers</p><section class="card">'+
+      '<div class="helpline"><div><b>112</b><span>Nationwide emergency response</span></div><a class="btn sos small" href="tel:112">Call 112</a></div>'+
+      '<div class="helpline"><div><b>181</b><span>Women Helpline · support and referral</span></div><a class="btn small" href="tel:181">Call 181</a></div>'+
+      '<div class="helpline"><div><b>1930</b><span>Cyber financial fraud helpline</span></div><a class="btn small" href="tel:1930">Call 1930</a></div>'+
+      '<p class="note">181 is listed by the Ministry of Women and Child Development; service availability can vary by State/UT. In immediate danger, call 112.</p>'+
+      '<a class="btn ghost" href="https://missionshakti.wcd.gov.in/" target="_blank" rel="noopener">Official Mission Shakti resources ↗</a></section>'+
+      '<div class="safety-disclaimer">DASS is a preparedness tool, not a monitored emergency service. It does not send your location automatically, contact police, or guarantee a response. If you are in immediate danger, move toward a populated, staffed place if safe and call 112.</div>';
+  }
+  function isStandalone(){
+    try{return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}catch(e){return false}
+  }
+  function installCard(){
+    if(isStandalone())return '';
+    var framed=window.self!==window.top;
+    var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    var body;
+    if(deferred){
+      body='<p class="muted">Add DASS to your home screen. It opens full screen like an app.</p><div class="row"><button class="btn sos" data-act="install">Install DASS</button></div>';
+    }else if(framed){
+      body='<p class="muted">Installing only works when DASS is open as its own page, not inside this chat. Host the downloaded DASS files at a web address and the Install button will appear here.</p>';
+    }else if(ios){
+      body='<ol class="steps"><li>Tap the Share button in Safari.</li><li>Choose Add to Home Screen.</li><li>Tap Add.</li></ol>';
+    }else{
+      body='<p class="muted">If no Install button shows up, add it from the browser:</p><ol class="steps"><li>Open the browser menu (three dots).</li><li>Tap Install app or Add to Home screen.</li><li>Confirm.</li></ol>';
+    }
+    return '<section class="card"><h2>Install DASS as an app</h2>'+body+'<p class="note" role="status">'+esc(S.installMsg)+'</p></section>';
+  }
+  function km(a,b,c,d){var R=6371,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h))}
+  function when(t){
+    if(S.qmode!=='live')return new Date(t).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    var m=Math.round((Date.now()-t)/60000);
+    return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago';
+  }
+  function quakeCard(){
+    var tag=S.qmode==='live'?'<span class="tag live">Live · USGS</span>':S.qmode==='sample'?'<span class="tag">Sample data</span>':'<span class="tag">Loading...</span>';
+    var items=S.quakes.slice(0,6).map(function(q,i){
+      var dist=S.coords?Math.round(km(parseFloat(S.coords.lat),parseFloat(S.coords.lng),q.lat,q.lon))+' km from you · ':'';
+      return '<div class="q"><div class="mag'+(q.mag>=6?' big':'')+'">'+q.mag.toFixed(1)+'</div><div class="info"><b>'+esc(q.place)+'</b><span>'+dist+esc(when(q.time))+'</span></div>'+
+        '<button class="btn ghost" style="flex:none;min-height:40px" data-act="qalert" data-i="'+i+'">Alert</button></div>';
+    }).join('')||'<p class="muted">No earthquakes to show yet.</p>';
+    return '<section class="card"><div class="qhead"><h2>Recent earthquakes</h2>'+tag+'</div>'+items+
+      '<p class="note" role="status">'+esc(S.qmsg)+'</p><div class="row"><button class="btn" data-act="quakes">Refresh</button></div></section>';
+  }
+  function guideHTML(){
+    function ol(a){return '<ol>'+a.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ol>'}
+    var dis=Object.keys(D).map(function(k){
+      return '<details class="card"><summary>'+ICONS[k]+D[k].name+'</summary><h3>Do</h3>'+ol(D[k].dos)+'<h3>Do not</h3><ul>'+D[k].donts.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul></details>';
+    }).join('');
+    var aid='<details class="card"><summary>First aid basics</summary>'+
+      '<h3>Heavy bleeding</h3>'+ol(['Call 112.','Press firmly on the wound with a clean cloth. Keep pressing.','Do not remove the cloth. Add more on top if it soaks through.'])+
+      '<h3>Burns</h3>'+ol(['Cool the burn under cool running water for 20 minutes.','Remove rings or tight items near it before it swells.','Cover loosely with a clean non-fluffy cloth. Do not use ice, butter or toothpaste.'])+
+      '<h3>Person not breathing (hands-only CPR)</h3>'+ol(['Call 112 and ask someone to find an AED.','Push hard and fast in the centre of the chest, about 100 to 120 times a minute.','Keep going until help arrives or the person starts to breathe.'])+
+      '<p class="note">This is a quick reminder, not training. A certified first aid course is worth taking.</p></details>';
+    var nums='<section class="card"><h2>Emergency numbers (India)</h2><div class="nums"><b>112</b><span>All emergencies</span><b>100</b><span>Police</span><b>101</b><span>Fire</span><b>102</b><span>Ambulance</span></div>'+
+      '<a class="btn" href="https://www.google.com/maps/search/hospital+near+me" target="_blank" rel="noopener">Find a hospital near me</a></section>';
+    return nums+dis+aid;
+  }
+  function contactsHTML(){
+    var list=S.contacts.length?S.contacts.map(function(c,i){
+      return '<div class="contact"><div><b>'+esc(c.name)+'</b><span class="muted">'+esc(c.phone)+'</span></div><button class="btn ghost" style="flex:none;min-height:40px" data-act="delc" data-i="'+i+'" aria-label="Remove '+esc(c.name)+'">Remove</button></div>';
+    }).join(''):'<p class="muted">No contacts yet. Add someone who should get your location in an emergency.</p>';
+    return '<section class="card"><h2>Emergency contacts</h2>'+list+'</section>'+
+      '<form class="card" id="cform" novalidate><h2>Add a contact</h2>'+
+      '<label class="f" for="cname">Name<input type="text" id="cname" autocomplete="off"></label>'+
+      '<label class="f" for="cphone">Phone number<input type="tel" id="cphone" inputmode="tel" autocomplete="off" placeholder="+91 98765 43210"></label>'+
+      '<p class="note" role="status" style="color:var(--sos)">'+esc(S.formErr)+'</p>'+
+      '<button class="btn" type="submit">Save contact</button>'+
+      '<p class="note">Contacts stay in this browser on this phone only.</p></form>';
+  }
+  function render(){
+    document.getElementById('modePill').textContent=S.drill?'Drill mode':'Live mode';
+    document.getElementById('modePill').className='pill'+(S.drill?'':' live');
+    document.querySelectorAll('.nav').forEach(function(b){
+      if(b.dataset.tab===S.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+    });
+    view.innerHTML='<div class="stack">'+(S.tab==='home'?homeHTML():S.tab==='guide'?guideHTML():S.tab==='safety'?safetyHTML():contactsHTML())+'</div>';
+  }
+
+  /* ---------- SOS ---------- */
+  function sosMessage(){
+    var m='EMERGENCY from DASS. I need help.';
+    if(S.alert)m+=' Situation: '+D[S.alert.key].name+'.';
+    m+=' Location: '+(S.area||'not set');
+    if(S.coords)m+=' https://maps.google.com/?q='+S.coords.lat+','+S.coords.lng;
+    return m;
+  }
+  function openSheet(html){sheetIn.innerHTML=html;sheet.hidden=false;var f=sheetIn.querySelector('button,a');if(f)f.focus()}
+  function closeSheet(){sheet.hidden=true;sheetIn.innerHTML='';sosActive=false;clearInterval(timer)}
+  function countdownHTML(src){
+    return '<h2>Sending SOS'+(src==='shake'?' (shake detected)':'')+'</h2>'+
+      '<div class="count" aria-live="assertive">'+count+'</div>'+
+      '<p class="muted" style="text-align:center">'+(S.drill?'Drill mode: nobody will be called.':'Tap Cancel if this was a mistake.')+'</p>'+
+      '<div class="row"><button class="btn" data-act="cancel">Cancel</button><button class="btn sos" data-act="sendnow">Send now</button></div>';
+  }
+  function startSOS(src){
+    if(sosActive)return;
+    sosActive=true;count=5;
+    openSheet(countdownHTML(src));
+    timer=setInterval(function(){
+      count--;
+      if(count<=0){clearInterval(timer);finishSOS();return}
+      sheetIn.innerHTML=countdownHTML(src);
+      var f=sheetIn.querySelector('button');if(f)f.focus();
+    },1000);
+  }
+  function finishSOS(){
+    clearInterval(timer);
+    var msg=sosMessage();
+    var area='<h3 class="muted" style="font-size:.8rem;text-transform:uppercase;letter-spacing:.08em">Message for your contacts</h3><textarea id="msg" readonly>'+esc(msg)+'</textarea>'+
+      '<div class="row"><button class="btn" data-act="copymsg">Copy message</button></div><p class="note" id="copyNote" role="status"></p>';
+    if(S.drill){
+      openSheet('<h2 style="color:var(--ok)">Drill complete</h2><p>In a real emergency DASS would show the buttons to call 112 and message your contacts with your location. This is what the message would say:</p>'+area+
+        '<button class="btn" data-act="done">Done</button>');
+      return;
+    }
+    var sms=S.contacts.map(function(c){
+      return '<a class="btn" href="sms:'+encodeURIComponent(c.phone)+'?body='+encodeURIComponent(msg)+'">Message '+esc(c.name)+'</a>';
+    }).join('')||'<p class="muted">No contacts saved. Add them in the Contacts tab.</p>';
+    openSheet('<h2>Get help now</h2>'+
+      '<a class="btn sos" href="tel:112" style="min-height:60px;font-size:1.2rem">Call 112</a>'+
+      '<p class="muted">If the call does not start, dial <span class="big" style="font-size:1.3rem">112</span> yourself and say where you are.</p>'+
+      '<div class="row">'+sms+'</div>'+area+
+      '<p class="note">These buttons open your phone\'s dialer and messages. DASS cannot confirm that a call or message was sent.</p>'+
+      '<button class="btn" data-act="done">Done</button>');
+  }
+
+  /* ---------- shake ---------- */
+  var lastShake=0,shakes=0,motionSeen=false;
+  function onMotion(e){
+    var a=e.accelerationIncludingGravity;if(!a)return;
+    motionSeen=true;
+    var m=Math.sqrt((a.x||0)*(a.x||0)+(a.y||0)*(a.y||0)+(a.z||0)*(a.z||0));
+    if(m>28){
+      var t=Date.now();
+      shakes=(t-lastShake<900)?shakes+1:1;lastShake=t;
+      if(shakes>=3&&!sosActive){shakes=0;startSOS('shake')}
+    }
+  }
+  function toggleShake(){
+    if(S.shakeOn){window.removeEventListener('devicemotion',onMotion);S.shakeOn=false;S.shakeMsg='Shake to SOS is off.';render();return}
+    if(typeof DeviceMotionEvent==='undefined'){S.shakeMsg='This browser cannot read the motion sensor. Use Test shake.';render();return}
+    var go=function(){
+      window.addEventListener('devicemotion',onMotion);S.shakeOn=true;motionSeen=false;
+      S.shakeMsg='Listening. Shake the phone hard three times.';render();
+      setTimeout(function(){if(S.shakeOn&&!motionSeen){S.shakeMsg='No motion data received. This view may block the sensor. Use Test shake.';render()}},3000);
+    };
+    try{
+      if(typeof DeviceMotionEvent.requestPermission==='function'){
+        DeviceMotionEvent.requestPermission().then(function(r){
+          if(r==='granted')go();else{S.shakeMsg='Motion access was not allowed.';render()}
+        }).catch(function(){S.shakeMsg='Motion access is blocked here. Use Test shake.';render()});
+      }else go();
+    }catch(e){S.shakeMsg='Motion access is blocked here. Use Test shake.';render()}
+  }
+
+  /* ---------- location ---------- */
+  function geo(){
+    if(!navigator.geolocation){S.locMsg='Location is not available here. Type your area instead.';render();return}
+    S.locMsg='Looking for your location...';render();
+    try{
+      navigator.geolocation.getCurrentPosition(function(p){
+        S.coords={lat:p.coords.latitude.toFixed(5),lng:p.coords.longitude.toFixed(5)};
+        S.locMsg='GPS location added.';render();
+      },function(){S.locMsg='Location is blocked in this view. Type your area instead.';render()},{timeout:8000});
+    }catch(e){S.locMsg='Location is blocked in this view. Type your area instead.';render()}
+  }
+
+  /* ---------- live earthquake feed (USGS, free, no key) ---------- */
+  var FEED='https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson';
+  var SAMPLE_RAW=[
+    ['54 km W of Madang, Papua New Guinea',4.9,'2026-11-19T05:17:45Z',-5.219,145.2974],
+    ['24 km ESE of Calingasta, Argentina',4.8,'2026-11-19T02:57:18Z',-31.4302,-69.1883],
+    ['southeast of the Loyalty Islands',5.6,'2026-11-19T00:49:14Z',-24.6996,171.2326],
+    ['236 km W of Tual, Indonesia',4.5,'2026-11-18T21:49:33Z',-6.0263,130.6505],
+    ['South Georgia Island region',5.3,'2026-11-18T20:07:49Z',-55.0035,-33.5069],
+    ['13 km WNW of Xichang, China',4.9,'2026-11-18T18:41:19Z',27.9346,102.1326]
+  ];
+  function sampleQuakes(){return SAMPLE_RAW.map(function(r){return {place:r[0],mag:r[1],time:Date.parse(r[2]),lat:r[3],lon:r[4],depth:null}})}
+  function fetchQuakes(){
+    S.qmode='loading';S.qmsg='Checking the USGS feed...';if(S.tab==='home')render();
+    var ctl=window.AbortController?new AbortController():null;
+    var to=setTimeout(function(){if(ctl)ctl.abort()},8000);
+    fetch(FEED,ctl?{signal:ctl.signal}:{}).then(function(r){if(!r.ok)throw new Error('http');return r.json()}).then(function(j){
+      clearTimeout(to);
+      S.quakes=j.features.map(function(f){
+        return {place:f.properties.place||'Unknown place',mag:f.properties.mag,time:f.properties.time,lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],depth:f.geometry.coordinates[2]};
+      }).filter(function(q){return typeof q.mag==='number'}).sort(function(a,b){return b.time-a.time});
+      S.qmode='live';S.qtime=nowT();
+      S.qmsg='Updated '+S.qtime+'. Magnitude 4.5 and above, past 7 days, worldwide. Refreshes every 5 minutes.';
+      if(S.tab==='home')render();
+    }).catch(function(){
+      clearTimeout(to);
+      S.quakes=sampleQuakes();S.qmode='sample';
+      S.qmsg='The live feed is blocked in this view, so this is a saved sample from 19 Nov 2026, not current events. Open DASS as its own file to get live data.';
+      if(S.tab==='home')render();
+    });
+  }
+
+  /* ---------- journey check-in ---------- */
+  function startCheckin(minutes){
+    S.checkinUntil=Date.now()+minutes*60000;save('dass.checkinUntil',S.checkinUntil);
+    S.tab='safety';render();startCheckinTicker();
+  }
+  function stopCheckin(){S.checkinUntil=0;save('dass.checkinUntil',0);if(checkinInterval)clearInterval(checkinInterval);checkinInterval=null;render()}
+  function checkinExpired(){
+    if(!S.checkinUntil||Date.now()<S.checkinUntil)return;
+    S.checkinUntil=0;save('dass.checkinUntil',0);
+    if(checkinInterval)clearInterval(checkinInterval);checkinInterval=null;
+    beep();
+    var msg='I missed my DASS safety check-in. Please call me and check that I am safe.'+(S.coords?' My last shared location: https://maps.google.com/?q='+S.coords.lat+','+S.coords.lng:'');
+    var links=S.contacts.map(function(c){return '<a class="btn" href="sms:'+encodeURIComponent(c.phone)+'?body='+encodeURIComponent(msg)+'">Message '+esc(c.name)+'</a>'}).join('');
+    openSheet('<h2>Check-in time reached</h2><p class="muted">If you are safe, cancel this reminder. If you need help, contact someone you trust or emergency services.</p><a class="btn sos" href="tel:112">Call emergency services · 112</a>'+(links?'<h3>Trusted contacts</h3><div class="row">'+links+'</div>':'<p class="note">Add trusted contacts to make messaging easier.</p>')+'<button class="btn" data-act="done">I’m safe</button>');
+  }
+  function startCheckinTicker(){
+    if(checkinInterval)clearInterval(checkinInterval);
+    checkinInterval=setInterval(function(){
+      if(checkinRemaining()<=0){checkinExpired();return}
+      var el=document.getElementById('checkinStatus');if(el)el.textContent=checkinLabel();
+    },1000);
+  }
+  function shareLocation(){
+    function send(){
+      if(!S.coords){S.locMsg='Location unavailable. Allow location access or add your area on the dashboard.';render();return}
+      var msg='My current location: https://maps.google.com/?q='+S.coords.lat+','+S.coords.lng;
+      if(navigator.share){navigator.share({title:'My location',text:msg}).catch(function(){});}
+      else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(msg).then(function(){openSheet('<h2>Location link copied</h2><p>Paste it into a message to someone you trust.</p><button class="btn" data-act="done">Done</button>')},function(){openSheet('<h2>Share location</h2><textarea readonly>'+esc(msg)+'</textarea><button class="btn" data-act="done">Done</button>')})}
+      else{openSheet('<h2>Share location</h2><textarea readonly>'+esc(msg)+'</textarea><button class="btn" data-act="done">Done</button>')}
+    }
+    if(S.coords){send();return}
+    if(!navigator.geolocation){openSheet('<h2>Location unavailable</h2><p>Allow location access in your browser or add your area on the Alerts page.</p><button class="btn" data-act="done">Close</button>');return}
+    navigator.geolocation.getCurrentPosition(function(p){S.coords={lat:p.coords.latitude.toFixed(5),lng:p.coords.longitude.toFixed(5)};send()},function(){openSheet('<h2>Location permission needed</h2><p>Location was not shared. You can still type your area on the Alerts page.</p><button class="btn" data-act="done">Close</button>')},{enableHighAccuracy:true,timeout:10000});
+  }
+  /* ---------- events ---------- */
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-act]');if(!b)return;
+    var a=b.dataset.act;
+    if(a==='tab'){S.tab=b.dataset.tab;render();window.scrollTo(0,0)}
+    else if(a==='sos')startSOS('button');
+    else if(a==='cancel')closeSheet();
+    else if(a==='sendnow'){clearInterval(timer);finishSOS()}
+    else if(a==='done')closeSheet();
+    else if(a==='drill'){S.drill=!S.drill;render()}
+    else if(a==='mute'){S.mute=!S.mute;render()}
+    else if(a==='sim'){S.alert={key:b.dataset.k,time:nowT()};S.checked={};render();beep();window.scrollTo(0,0)}
+    else if(a==='dismiss'){S.alert=null;render()}
+    else if(a==='check'){S.checked[b.dataset.i]=b.checked}
+    else if(a==='install'){
+      if(!deferred)return;
+      try{
+        deferred.prompt();
+        deferred.userChoice.then(function(r){S.installMsg=r.outcome==='accepted'?'Installing DASS...':'Install cancelled.';deferred=null;render()}).catch(function(){deferred=null;render()});
+      }catch(err){deferred=null;render()}
+    }
+    else if(a==='quakes')fetchQuakes();
+    else if(a==='qalert'){
+      var q=S.quakes[+b.dataset.i];if(!q)return;
+      S.alert={key:'earthquake',time:nowT(),head:'M'+q.mag.toFixed(1)+' earthquake: '+q.place,
+        detail:'Magnitude '+q.mag.toFixed(1)+(q.depth!=null?', depth '+Math.round(q.depth)+' km':'')+'. Reported by USGS'+(S.qmode==='sample'?' (sample data, not a current event)':'')+'. Expect aftershocks.',
+        sev:q.mag>=7?'Extreme':q.mag>=6?'Severe':'Moderate',urg:'Past',cer:'Observed'};
+      S.checked={};render();beep();window.scrollTo(0,0);
+    }
+    else if(a==='geo')geo();
+    else if(a==='checkinStart')startCheckin(+b.dataset.min);
+    else if(a==='checkinCancel')stopCheckin();
+    else if(a==='shareloc')shareLocation();
+    else if(a==='saferoute')window.open('https://www.google.com/maps/search/police+station+hospital+near+me/','_blank','noopener');
+    else if(a==='shake')toggleShake();
+    else if(a==='testshake')startSOS('shake');
+    else if(a==='delc'){S.contacts.splice(+b.dataset.i,1);save('dass.contacts',S.contacts);render()}
+    else if(a==='copymsg'){
+      var ta=document.getElementById('msg'),note=document.getElementById('copyNote');
+      var fallback=function(){ta.removeAttribute('readonly');ta.focus();ta.select();ta.setAttribute('readonly','');note.textContent='Message selected. Copy it from your keyboard menu.'};
+      try{navigator.clipboard.writeText(ta.value).then(function(){note.textContent='Copied.'},fallback)}catch(err){fallback()}
+    }
+  });
+  document.addEventListener('change',function(e){
+    if(e.target.id==='area'){S.area=e.target.value.trim();save('dass.area',S.area);render()}
+  });
+  document.addEventListener('submit',function(e){
+    if(e.target.id!=='cform')return;
+    e.preventDefault();
+    var n=document.getElementById('cname').value.trim(),p=document.getElementById('cphone').value.trim();
+    if(!n){S.formErr='Enter a name.';render();return}
+    if(p.replace(/\D/g,'').length<7){S.formErr='Enter a phone number with at least 7 digits.';render();return}
+    S.contacts.push({name:n,phone:p});save('dass.contacts',S.contacts);S.formErr='';render();
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
+
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.checkinUntil>0&&checkinRemaining()<=0)checkinExpired()});
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;render()});
+  window.addEventListener('appinstalled',function(){deferred=null;S.installMsg='DASS is installed. Look for it on your home screen.';render()});
+  (function setupPWA(){
+    try{
+      if(window.self!==window.top)return;
+      var h=document.head;
+      if(!document.querySelector('link[rel="manifest"]')){
+        var l=document.createElement('link');l.rel='manifest';l.href='manifest.json';h.appendChild(l);
+        var a=document.createElement('link');a.rel='apple-touch-icon';a.href='icon-192.png';h.appendChild(a);
+        var m=document.createElement('meta');m.name='theme-color';m.content='#0D1626';h.appendChild(m);
+      }
+      if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
+    }catch(e){}
+  })();
+  render();
+  if(S.checkinUntil>0){if(checkinRemaining()>0)startCheckinTicker();else checkinExpired();}
+  fetchQuakes();
+  setInterval(function(){if(S.qmode==='live')fetchQuakes()},300000);
+})();
+</script>
+
+</body>
+</html>
