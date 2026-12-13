@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#762d55">
+<title>DASS Guardian — Women's Safety</title>
+<style>
+:root{color-scheme:dark;--bg:#101116;--card:#1b1d26;--line:#343744;--text:#f7f4f7;--muted:#c4bdc7;--pink:#b84e80;--red:#d94b57;--green:#4baf82}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:720px;margin:auto;padding:18px 16px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.brand{font-weight:800;letter-spacing:.04em}.back{color:#ffd5e8;text-decoration:none;border:1px solid var(--line);padding:8px 12px;border-radius:999px}
+.hero{background:linear-gradient(135deg,#57233f,#2b2436);border:1px solid #75435d;border-radius:22px;padding:22px;margin-bottom:18px}.eyebrow{font-size:.75rem;letter-spacing:.12em;font-weight:800;color:#ffd2e5}.hero h1{font-size:1.8rem;line-height:1.15;margin:8px 0}.muted{color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0}.card h2{font-size:1.1rem;margin:0 0 8px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:11px 14px;border:0;border-radius:12px;background:var(--pink);color:white;font-weight:750;text-decoration:none;cursor:pointer;font:inherit}.btn.secondary{background:#34313e;border:1px solid #514a5a}.btn.danger{background:var(--red)}.btn.green{background:#267a59}.btn.full{width:100%}label{display:block;font-weight:650;margin:12px 0 6px}input{width:100%;min-height:45px;border:1px solid #555363;border-radius:10px;background:#11121a;color:white;padding:10px;font:inherit}.small{font-size:.86rem}.status{padding:12px;background:#11121a;border-radius:12px;border:1px solid var(--line);margin:10px 0}.row{display:flex;gap:9px;flex-wrap:wrap}.row .btn{flex:1}.number{font-size:1.45rem;font-weight:850}.helpline{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.helpline:last-child{border:0}.note{font-size:.84rem;color:var(--muted)}.warn{border-left:4px solid #e4a44c;padding:10px 12px;background:#2a241b;border-radius:8px;color:#f4dfbd}.timer{font-size:1.4rem;font-weight:800;font-variant-numeric:tabular-nums}.contacts{padding:10px 0;border-bottom:1px solid var(--line)}@media(max-width:420px){.grid{grid-template-columns:1fr}.hero h1{font-size:1.55rem}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><div class="brand">DASS GUARDIAN</div><a class="back" href="./index.html">← Main dashboard</a></div>
+  <section class="hero">
+    <div class="eyebrow">PERSONAL SAFETY</div>
+    <h1>Women's Safety Centre</h1>
+    <p class="muted">Quick access to emergency calling, trusted contacts, location sharing and journey check-ins.</p>
+  </section>
+
+  <section class="card">
+    <h2>Emergency help</h2>
+    <p class="muted small">If you are in immediate danger in India, call 112. This page does not contact emergency services automatically.</p>
+    <a class="btn danger full" href="tel:112">Call 112 — Emergency</a>
+    <div class="helpline"><div><div class="number">181</div><div class="muted small">Women Helpline</div></div><a class="btn" href="tel:181">Call 181</a></div>
+    <div class="helpline"><div><div class="number">1930</div><div class="muted small">Cyber financial fraud helpline</div></div><a class="btn secondary" href="tel:1930">Call 1930</a></div>
+    <p class="note">Helpline availability and routing can vary by State/UT. Use 112 for an immediate emergency.</p>
+  </section>
+
+  <section class="card">
+    <h2>Trusted contact</h2>
+    <p class="muted small">Save one contact on this phone. The details stay in this browser; they are not uploaded to a server.</p>
+    <label for="contactName">Contact name</label><input id="contactName" autocomplete="name" placeholder="e.g. Family member">
+    <label for="contactPhone">Phone number</label><input id="contactPhone" type="tel" autocomplete="tel" placeholder="+91 98765 43210">
+    <div class="row" style="margin-top:12px"><button class="btn" id="saveContact">Save contact</button><button class="btn secondary" id="clearContact">Clear</button></div>
+    <div id="contactStatus" class="status small" role="status">No trusted contact saved.</div>
+    <button class="btn secondary full" id="messageContact">Prepare an emergency message</button>
+  </section>
+
+  <section class="card">
+    <h2>Share your current location</h2>
+    <p class="muted small">Location is requested only when you tap the button. Check the message before sending it.</p>
+    <button class="btn full" id="shareLocation">Get location and prepare share link</button>
+    <div id="locationStatus" class="status small" role="status">Location has not been requested.</div>
+  </section>
+
+  <section class="card">
+    <h2>Journey check-in</h2>
+    <p class="muted small">Set a reminder to check in when you expect to arrive. Keep this page open; browser timers may pause in the background.</p>
+    <div class="status"><div class="timer" id="timer">No active check-in</div><div class="note" id="timerNote">Choose a duration below.</div></div>
+    <div class="grid">
+      <button class="btn" data-min="15">15 minutes</button>
+      <button class="btn" data-min="30">30 minutes</button>
+      <button class="btn" data-min="60">1 hour</button>
+      <button class="btn secondary" id="cancelTimer">Cancel timer</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Find nearby help</h2>
+    <div class="grid">
+      <a class="btn secondary" href="https://www.google.com/maps/search/police+station+near+me" target="_blank" rel="noopener">Nearby police stations</a>
+      <a class="btn secondary" href="https://www.google.com/maps/search/hospital+near+me" target="_blank" rel="noopener">Nearby hospitals</a>
+    </div>
+  </section>
+
+  <p class="warn small"><strong>Important:</strong> This is a self-help webpage, not a monitored emergency service. It cannot silently alert police, guarantee that a contact receives a message, or reliably detect physical volume-button presses. For immediate danger, move toward a staffed or populated place if safe and call 112.</p>
+  <p class="note small">DASS Guardian · Women's Safety Centre</p>
+</main>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  let saved=null, interval=null, until=0;
+  try{saved=JSON.parse(localStorage.getItem('dass_guardian_women_contact')||'null')}catch(e){}
+  function showContact(){
+    $('contactName').value=saved?.name||'';
+    $('contactPhone').value=saved?.phone||'';
+    $('contactStatus').textContent=saved?('Saved contact: '+saved.name+' · '+saved.phone):'No trusted contact saved.';
+  }
+  showContact();
+  $('saveContact').addEventListener('click',()=>{
+    const name=$('contactName').value.trim(),phone=$('contactPhone').value.trim();
+    if(!name||!phone){$('contactStatus').textContent='Enter both a name and phone number.';return}
+    saved={name,phone};localStorage.setItem('dass_guardian_women_contact',JSON.stringify(saved));showContact();
+  });
+  $('clearContact').addEventListener('click',()=>{saved=null;localStorage.removeItem('dass_guardian_women_contact');showContact()});
+  function emergencyText(loc){
+    return 'I may need help. Please contact me. '+(loc?'My location: '+loc:'I could not attach my location.');
+  }
+  $('messageContact').addEventListener('click',()=>{
+    if(!saved){$('contactStatus').textContent='Save a trusted contact first.';return}
+    location.href='sms:'+encodeURIComponent(saved.phone)+'?body='+encodeURIComponent(emergencyText(''));
+  });
+  $('shareLocation').addEventListener('click',()=>{
+    const out=$('locationStatus');
+    if(!navigator.geolocation){out.textContent='Location is not supported by this browser.';return}
+    out.textContent='Requesting location permission…';
+    navigator.geolocation.getCurrentPosition(pos=>{
+      const link='https://maps.google.com/?q='+pos.coords.latitude+','+pos.coords.longitude;
+      out.innerHTML='Location link ready: <a href="'+link+'" target="_blank" rel="noopener">Open map</a>';
+      if(saved){const msg=emergencyText(link);const sms='sms:'+encodeURIComponent(saved.phone)+'?body='+encodeURIComponent(msg);const a=document.createElement('a');a.className='btn full';a.href=sms;a.textContent='Open message to '+saved.name;out.appendChild(document.createElement('br'));out.appendChild(a)}
+      if(navigator.share){navigator.share({title:'My location',text:'My current location: '+link,url:link}).catch(()=>{})}
+    },err=>{out.textContent=err.code===1?'Location permission was denied.':'Could not get location. Check GPS and try again.'},{enableHighAccuracy:true,timeout:12000,maximumAge:0});
+  });
+  function renderTimer(){
+    const left=Math.max(0,Math.ceil((until-Date.now())/1000));
+    if(!left){$('timer').textContent='No active check-in';$('timerNote').textContent='Choose a duration below.';clearInterval(interval);interval=null;return}
+    $('timer').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+    $('timerNote').textContent='Check-in reminder countdown. Keep this page open.';
+  }
+  document.querySelectorAll('[data-min]').forEach(btn=>btn.addEventListener('click',()=>{
+    until=Date.now()+Number(btn.dataset.min)*60000;clearInterval(interval);renderTimer();interval=setInterval(renderTimer,1000);
+  }));
+  $('cancelTimer').addEventListener('click',()=>{until=0;clearInterval(interval);interval=null;renderTimer()});
+})();
+</script>
+</body>
+</html>
